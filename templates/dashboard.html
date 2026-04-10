@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>VeriSight AI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+display:flex;
+font-family:Inter;
+background:#0b0f19;
+color:white;
+}
+
+/* SIDEBAR */
+.sidebar{
+width:260px;
+background:#020617;
+padding:20px;
+border-right:1px solid #1f2937;
+}
+
+.logo{
+font-family:Orbitron;
+font-size:22px;
+color:#00f5ff;
+margin-bottom:20px;
+}
+
+.btn{
+width:100%;
+padding:12px;
+margin:10px 0;
+background:#111827;
+border:none;
+color:white;
+cursor:pointer;
+border-radius:8px;
+transition:0.3s;
+}
+
+.btn:hover{
+background:#00f5ff;
+color:black;
+transform:scale(1.05);
+}
+
+/* MAIN */
+.main{
+flex:1;
+display:flex;
+flex-direction:column;
+height:100vh;
+}
+
+/* CHAT */
+.chat{
+flex:1;
+overflow:auto;
+padding:20px;
+display:flex;
+flex-direction:column;
+}
+
+.msg{
+padding:12px 16px;
+border-radius:10px;
+margin:10px;
+max-width:60%;
+}
+
+.user{
+background:#2563eb;
+align-self:flex-end;
+}
+
+.bot{
+background:#1f2937;
+}
+
+/* INPUT */
+.input{
+display:flex;
+padding:15px;
+background:#020617;
+}
+
+textarea{
+flex:1;
+padding:10px;
+border-radius:8px;
+border:none;
+}
+
+.send{
+margin-left:10px;
+background:#00f5ff;
+border:none;
+padding:10px 20px;
+cursor:pointer;
+}
+
+/* LOADER */
+.loader{
+display:none;
+text-align:center;
+color:#00f5ff;
+}
+
+/* DROP AREA */
+.drop{
+border:2px dashed #555;
+margin:15px;
+padding:20px;
+text-align:center;
+border-radius:10px;
+}
+
+.drop:hover{
+border-color:#00f5ff;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+<div class="logo">VeriSight AI</div>
+
+<button class="btn" onclick="setMode('fake')">📰 Fake News</button>
+<button class="btn" onclick="setMode('deep')">🎭 Deepfake</button>
+
+<h3>History</h3>
+{% for h in history %}
+<p>{{h[0][:20]}}...</p>
+{% endfor %}
+</div>
+
+<div class="main">
+
+<div class="chat" id="chat"></div>
+
+<div class="loader" id="loader">Analyzing...</div>
+
+<div class="input">
+<textarea id="input" placeholder="Type here..."></textarea>
+<button class="send" onclick="send()">Send</button>
+</div>
+
+<div class="drop" id="drop">
+Drop Image or Click
+<input type="file" id="file">
+</div>
+
+</div>
+
+<script>
+let mode="fake";
+
+function setMode(m){
+mode=m;
+addBot("Mode switched to "+m.toUpperCase());
+}
+
+function addUser(text){
+let d=document.createElement("div");
+d.className="msg user";
+d.innerText=text;
+chat.appendChild(d);
+}
+
+function addBot(text){
+let d=document.createElement("div");
+d.className="msg bot";
+chat.appendChild(d);
+
+let i=0;
+function type(){
+if(i<text.length){
+d.innerHTML+=text[i++];
+setTimeout(type,20);
+}
+}
+type();
+}
+
+function send(){
+let text=input.value;
+if(!text) return;
+
+addUser(text);
+loader.style.display="block";
+
+fetch("/fake",{
+method:"POST",
+headers:{"Content-Type":"application/x-www-form-urlencoded"},
+body:"news="+encodeURIComponent(text)
+})
+.then(r=>r.json())
+.then(d=>{
+loader.style.display="none";
+addBot(d.result+" | Confidence: "+d.confidence+"%");
+});
+}
+
+/* DEEPFAKE */
+file.onchange=function(){
+let form=new FormData();
+form.append("image",file.files[0]);
+
+addUser("Image uploaded");
+loader.style.display="block";
+
+fetch("/deepfake",{method:"POST",body:form})
+.then(r=>r.json())
+.then(d=>{
+loader.style.display="none";
+addBot(d.result+" | Confidence: "+d.confidence+"%");
+});
+};
+</script>
+
+</body>
+</html>
