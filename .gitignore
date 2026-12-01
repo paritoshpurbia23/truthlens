@@ -1,11 +1,19 @@
+# Environments and caches
 venv/
+.venv/
 __pycache__/
 *.pyc
+.ipynb_checkpoints/
+.env
+
+# Local data and generated files
 *.db
-*.h5
-*.zip
-*.csv
 data/
 dataset/
-static/
-.ipynb_checkpoints/
+*.csv
+*.zip
+
+# Trained deepfake model files are large; train locally with train_deepfake.py
+*.h5
+deepfake_classes.json
+deepfake_metrics.json
