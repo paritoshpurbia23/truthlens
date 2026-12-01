@@ -1,0 +1,4 @@
+# Only needed for the image (deepfake) detector
+-r requirements.txt
+tensorflow>=2.15
+pillow>=10.0
